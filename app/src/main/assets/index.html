@@ -528,9 +528,18 @@ S.pin=()=>{pinBuf='';return statusbar()+`<div class="appbar"><div class="iconbtn
   <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinPress('${n}')">${n}</button>`).join('')}<button class="blank"></button><button onclick="pinPress('0')">0</button><button onclick="pinDel()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-top:3px"><path d="M9 6H20v12H9L3 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10l4 4M16 10l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
   <button class="btn ghost" style="margin-top:26px" onclick="go('lock')">Use fingerprint</button>
 </div>`};
-function fpAuth(){const el=document.getElementById('fp');if(!el)return;el.classList.add('ok');
-  el.innerHTML='<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04120d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  setTimeout(()=>{go('home');toast('🔓 Unlocked — welcome back')},620)}
+function fpAuth(){
+  if(window.VoltLink&&window.VoltLink.authenticate){try{window.VoltLink.authenticate();return;}catch(e){}}
+  window.__authResult('ok');
+}
+window.__authResult=function(r){
+  if(r==='ok'){var el=document.getElementById('fp');if(el){el.classList.add('ok');
+    el.innerHTML='<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04120d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+    setTimeout(function(){go('home');toast('🔓 Unlocked — welcome back')},500);
+  } else { go('pin'); }
+};
+function testNotif(){if(window.VoltLink&&window.VoltLink.notifyNow){window.VoltLink.notifyNow('VoltLink','Test notification — alerts are working 🔔');toast('🔔 Sent — pull down your notification shade');}else{toast('🔔 (demo) In the installed app this fires a real notification');}}
+function toggleDaily(el){var off=el.classList.toggle('off');if(off){if(window.VoltLink&&window.VoltLink.cancelDailyReminder)window.VoltLink.cancelDailyReminder();toast('Daily summary off');}else{if(window.VoltLink&&window.VoltLink.enableDailyReminder)window.VoltLink.enableDailyReminder(20,0);toast('✅ Daily summary on · 8:00 PM');}}
 function pinPress(d){if(pinBuf.length>=4)return;pinBuf+=d;renderDots();
   if(pinBuf.length===4){setTimeout(()=>{pinBuf='';go('home');toast('🔓 Unlocked — welcome back')},240)}}
 function pinDel(){pinBuf=pinBuf.slice(0,-1);renderDots()}
@@ -571,6 +580,7 @@ S.rides=()=>{const mx=Math.max(...WEEK.map(d=>d[1])),tot=WEEK.reduce((a,d)=>a+d[
 /* ---- notifications ---- */
 S.notify=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('settings')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Notifications</div><div style="width:38px"></div></div>
 <div class="body">
+  <button class="btn primary block" style="margin-top:6px" onclick="testNotif()">Send a test notification</button>
   <div class="sect">Preview</div>
   <div class="notif"><div class="nic" style="background:rgba(255,92,100,.14);color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M10 7V5h4v2M18 11h2v3h-2" stroke="currentColor" stroke-width="2"/></svg></div><div class="nt"><b>Battery at 25%</b><p>~38 km range left. Plan a charge soon.</p></div><span class="nts">now</span></div>
   <div class="notif"><div class="nic" style="background:var(--mintglow);color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="nt"><b>Today's ride: 24.6 km</b><p>4 trips · 1h 12m · top speed 62 km/h. Nice day out!</p></div><span class="nts">7:52 PM</span></div>
@@ -579,7 +589,7 @@ S.notify=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('
   <div class="sect">Alerts</div>
   <div class="rows">
     <div class="row"><div class="ri" style="color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="11" rx="2" stroke="currentColor" stroke-width="2"/></svg></div><div class="rt"><b>Low battery alert</b><span>Notify me when battery drops to…</span></div><div class="chip go">25%</div></div>
-    <div class="row"><div class="ri">📊</div><div class="rt"><b>Daily ride summary</b><span>Every evening at 8:00 PM</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri">📊</div><div class="rt"><b>Daily ride summary</b><span>Every evening at 8:00 PM</span></div><div class="toggle" onclick="toggleDaily(this)"></div></div>
     <div class="row"><div class="ri">⚡</div><div class="rt"><b>Charging complete</b><span>When the battery reaches full</span></div><div class="toggle"></div></div>
     <div class="row"><div class="ri">🔓</div><div class="rt"><b>Left unlocked</b><span>If parked & unlocked for 10+ min</span></div><div class="toggle"></div></div>
     <div class="row"><div class="ri">🛣️</div><div class="rt"><b>Range warning</b><span>If range may not cover your usual trip</span></div><div class="toggle"></div></div>

@@ -1,6 +1,3 @@
-# Codemagic CI/CD — builds the VoltLink APK on every push to main.
-# Connect this repo in Codemagic (codemagic.io) -> it auto-detects this file.
-
 workflows:
   voltlink-apk:
     name: VoltLink APK
@@ -25,14 +22,3 @@ workflows:
         script: ./gradlew assembleDebug --no-daemon --stacktrace
     artifacts:
       - app/build/outputs/**/*.apk
-      # - name: Build release APK
-      #   script: ./gradlew assembleRelease --no-daemon --stacktrace
-    artifacts:
-      - app/build/outputs/**/*.apk
-    publishing:
-      email:
-        recipients:
-          - you@example.com   # <-- change this
-        notify:
-          success: true
-          failure: true
