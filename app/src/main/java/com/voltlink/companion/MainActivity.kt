@@ -12,11 +12,11 @@ import androidx.appcompat.app.AppCompatActivity
  * VoltLink shell.
  *
  * The whole UI (every screen you reviewed) ships as a single offline page in
- * app/src/main/assets/index.html and renders in this WebView.
+ * app/src/main/assets/index.html and renders fullscreen in this WebView.
  *
  * The scooter layer is intentionally NOT included. When you implement it,
  * expose it to the UI with addJavascriptInterface(...) below, and call it from
- * the page via window.Scooter.<method>(). Example stub left commented.
+ * the page via window.Scooter.<method>().
  */
 class MainActivity : AppCompatActivity() {
 
@@ -30,8 +30,19 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+
+            // --- Native feel ---------------------------------------------------
+            settings.setSupportZoom(false)
+            settings.builtInZoomControls = false
+            settings.displayZoomControls = false
+            settings.textZoom = 100
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER          // no blue glow at edges
+            setBackgroundColor(0xFF0A0D11.toInt())           // no white flash on load
+            isLongClickable = false
+
             webViewClient = WebViewClient()
-            setBackgroundColor(0xFF05070A.toInt())
         }
         setContentView(webView)
 
@@ -45,8 +56,5 @@ class MainActivity : AppCompatActivity() {
                 if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
-
-        // Edge-to-edge dark look
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
     }
 }
