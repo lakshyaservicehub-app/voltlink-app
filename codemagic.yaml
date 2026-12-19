@@ -4,12 +4,10 @@
 workflows:
   voltlink-apk:
     name: VoltLink APK
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 45
     environment:
       java: 17
-      vars:
-        PACKAGE_NAME: "com.voltlink.companion"
     triggering:
       events:
         - push
@@ -17,16 +15,16 @@ workflows:
         - pattern: main
           include: true
     scripts:
-      - name: Generate Gradle wrapper (if missing)
+      - name: Generate Gradle wrapper
         script: |
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.7
           fi
           chmod +x ./gradlew
       - name: Build debug APK
-        script: |
-          ./gradlew assembleDebug --no-daemon --stacktrace
-      # --- For a release-signed APK, see README, then swap in: ---------------
+        script: ./gradlew assembleDebug --no-daemon --stacktrace
+    artifacts:
+      - app/build/outputs/**/*.apk
       # - name: Build release APK
       #   script: ./gradlew assembleRelease --no-daemon --stacktrace
     artifacts:
