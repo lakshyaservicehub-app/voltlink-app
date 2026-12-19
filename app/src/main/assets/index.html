@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VoltLink — S1 Companion (Mockup)</title>
+<style>
+  :root{
+    --bg:#0A0D11; --bg2:#0E1218; --card:#161C24; --card2:#1C2530;
+    --line:#242E3A; --line2:#2E3A48;
+    --txt:#EAF0F6; --txt2:#9BA8B8; --txt3:#667384;
+    --mint:#00E6A8; --mint-d:#00b587; --mintglow:rgba(0,230,168,.16);
+    --amber:#FFB020; --red:#FF5C64; --blue:#56C2FF; --violet:#9B8CFF;
+    --r:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:#05070A;color:var(--txt);font-family:var(--font);}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    background:radial-gradient(1200px 700px at 50% -10%,#0f1620 0%,#05070A 60%);padding:26px 14px 60px;}
+
+  /* ---- page header ---- */
+  .top{width:100%;max-width:1100px;margin:0 auto 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;text-align:center}
+  .brandmark{display:flex;align-items:center;gap:11px}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--mint),#00b587);display:grid;place-items:center;box-shadow:0 6px 22px var(--mintglow)}
+  .logo svg{width:22px;height:22px}
+  .top h1{font-size:19px;margin:0;letter-spacing:-.3px}
+  .top p{margin:2px 0 0;color:var(--txt2);font-size:12.5px}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+  .seg button{background:none;border:0;color:var(--txt2);font:inherit;font-size:12.5px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer;transition:.18s}
+  .seg button.on{background:var(--mint);color:#04120d}
+
+  /* ---- device frame ---- */
+  .stage{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%}
+  .phone{width:376px;flex:0 0 auto;background:#000;border-radius:46px;padding:11px;
+    box-shadow:0 0 0 2px #1b222c,0 30px 70px rgba(0,0,0,.6);position:relative}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:0 0 18px 18px;z-index:40}
+  .screen{position:relative;width:100%;height:770px;background:var(--bg);border-radius:36px;overflow:hidden;display:flex;flex-direction:column}
+  .caption{text-align:center;color:var(--txt2);font-size:12.5px;margin-top:12px;font-weight:600;letter-spacing:.2px}
+
+  /* ---- status bar ---- */
+  .statusbar{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 26px;font-size:13px;font-weight:600;flex:0 0 auto;padding-top:4px}
+  .statusbar .ic{display:flex;gap:6px;align-items:center}
+
+  /* ---- app header + connection pill ---- */
+  .appbar{padding:4px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+  .appbar .title{font-size:22px;font-weight:800;letter-spacing:-.4px}
+  .appbar .title small{display:block;font-size:11px;font-weight:600;color:var(--txt3);letter-spacing:.3px;margin-top:1px}
+  .iconbtn{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--txt2)}
+  .pill{margin:0 16px 12px;flex:0 0 auto;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer}
+  .pill.ok{border-color:rgba(0,230,168,.35);background:linear-gradient(90deg,var(--mintglow),transparent)}
+  .pill.bad{border-color:rgba(255,92,100,.3)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:0 0 auto;box-shadow:0 0 0 0 rgba(255,92,100,.5)}
+  .pill.ok .dot{background:var(--mint);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,230,168,.5)}70%{box-shadow:0 0 0 8px rgba(0,230,168,0)}100%{box-shadow:0 0 0 0 rgba(0,230,168,0)}}
+  .pill .ptxt{flex:1;min-width:0}
+  .pill .ptxt b{font-size:13.5px;display:block}
+  .pill .ptxt span{font-size:11.5px;color:var(--txt2)}
+  .pill .chev{color:var(--txt3)}
+
+  /* ---- scroll body ---- */
+  .body{flex:1;overflow-y:auto;overflow-x:hidden;padding:2px 16px 18px;scrollbar-width:none}
+  .body::-webkit-scrollbar{display:none}
+  .sect{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--txt3);font-weight:700;margin:18px 4px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card+.card{margin-top:12px}
+
+  /* battery hero */
+  .hero{background:linear-gradient(160deg,#17202b,#12171e);border:1px solid var(--line);border-radius:26px;padding:20px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:radial-gradient(circle,var(--mintglow),transparent 70%)}
+  .ring{position:relative;width:118px;height:118px;flex:0 0 auto}
+  .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .pct b{font-size:30px;font-weight:800;letter-spacing:-1px}
+  .ring .pct span{font-size:10px;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;margin-top:-2px}
+  .hero .meta{flex:1}
+  .hero .meta .big{font-size:27px;font-weight:800;letter-spacing:-.5px}
+  .hero .meta .big small{font-size:14px;color:var(--txt2);font-weight:600}
+  .hero .meta .lbl{font-size:12px;color:var(--txt2);margin-top:2px}
+  .hero .meta .mode{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(86,194,255,.12);color:var(--blue);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .stat .k{font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:7px}
+  .stat .v{font-size:21px;font-weight:800;margin-top:7px;letter-spacing:-.3px}
+  .stat .v small{font-size:12px;color:var(--txt3);font-weight:600}
+
+  /* quick controls */
+  .qc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .qc button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--txt);font:inherit;cursor:pointer;transition:.15s}
+  .qc button:active{transform:scale(.95)}
+  .qc .ci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card2)}
+  .qc span{font-size:11px;color:var(--txt2);font-weight:600}
+  .qc .ci.mint{background:var(--mintglow);color:var(--mint)}
+  .qc .ci.amber{background:rgba(255,176,32,.14);color:var(--amber)}
+  .qc .ci.blue{background:rgba(86,194,255,.14);color:var(--blue)}
+  .qc .ci.violet{background:rgba(155,140,255,.14);color:var(--violet)}
+
+  /* app catalog tiles */
+  .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .apptile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 6px 11px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--txt);font:inherit;cursor:pointer;transition:.15s}
+  .apptile:active{transform:scale(.95)}
+  .apptile .tic{width:44px;height:44px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-size:22px}
+  .apptile span{font-size:11.5px;font-weight:600}
+  .apptile i{font-size:9.5px;font-weight:700;padding:3px 9px;border-radius:7px;font-style:normal}
+  .apptile .t-go{background:var(--mintglow);color:var(--mint)}
+  .apptile .t-on{background:var(--card2);color:var(--txt2)}
+
+  /* big control buttons (Controls tab) */
+  .ctrlrow{display:flex;gap:14px;margin-bottom:14px}
+  .ctrlbtn{flex:1;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:22px 10px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--txt);font:inherit;cursor:pointer;transition:.15s}
+  .ctrlbtn:active{transform:scale(.97)}
+  .ctrlbtn .big-ic{width:62px;height:62px;border-radius:20px;display:grid;place-items:center}
+  .ctrlbtn b{font-size:15px}
+  .ctrlbtn.lock .big-ic{background:rgba(255,92,100,.14);color:var(--red)}
+  .ctrlbtn.unlock .big-ic{background:var(--mintglow);color:var(--mint)}
+  .ctrlbtn.boot .big-ic{background:rgba(255,176,32,.14);color:var(--amber)}
+
+  .note{display:flex;gap:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.25);border-radius:14px;padding:12px 14px;font-size:12.5px;color:#f5d9a6;line-height:1.5}
+  .note.blue{background:rgba(86,194,255,.08);border-color:rgba(86,194,255,.22);color:#bfe6ff}
+  .note svg{flex:0 0 auto;margin-top:1px}
+
+  /* list rows */
+  .rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .row{display:flex;align-items:center;gap:13px;padding:14px 15px;border-bottom:1px solid var(--line);cursor:pointer}
+  .row:last-child{border-bottom:0}
+  .row .ri{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:0 0 auto;color:var(--txt2)}
+  .row .rt{flex:1;min-width:0}
+  .row .rt b{font-size:14px;display:block}
+  .row .rt span{font-size:12px;color:var(--txt2);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:7px;flex:0 0 auto}
+  .chip.inst{background:var(--card2);color:var(--txt2)}
+  .chip.on{background:var(--mintglow);color:var(--mint)}
+  .chip.go{background:var(--mint);color:#04120d}
+
+  /* mods */
+  .mod{display:flex;gap:13px;padding:15px;align-items:center}
+  .mod .mi{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;font-size:22px}
+  .mod .mt{flex:1;min-width:0}
+  .mod .mt b{font-size:14.5px}
+  .mod .mt .d{font-size:12px;color:var(--txt2);margin-top:3px;line-height:1.4}
+  .mod .mt .risk{display:inline-block;font-size:10px;font-weight:700;margin-top:7px;padding:3px 8px;border-radius:6px}
+  .risk.safe{background:var(--mintglow);color:var(--mint)}
+  .risk.med{background:rgba(255,176,32,.14);color:var(--amber)}
+  .btn{border:0;border-radius:11px;font:inherit;font-weight:700;font-size:12.5px;padding:9px 15px;cursor:pointer;flex:0 0 auto}
+  .btn.primary{background:var(--mint);color:#04120d}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line2)}
+  .btn.danger{background:rgba(255,92,100,.14);color:var(--red);border:1px solid rgba(255,92,100,.3)}
+  .btn.block{width:100%;padding:14px;font-size:14px;border-radius:14px}
+
+  /* health */
+  .healthhero{background:linear-gradient(160deg,#122820,#0f1a16);border:1px solid rgba(0,230,168,.3);border-radius:22px;padding:20px;display:flex;align-items:center;gap:16px}
+  .healthhero .bigic{width:58px;height:58px;border-radius:50%;background:var(--mintglow);display:grid;place-items:center;color:var(--mint);flex:0 0 auto}
+  .healthhero b{font-size:17px}
+  .healthhero p{margin:3px 0 0;color:var(--txt2);font-size:12.5px}
+  .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cell{background:var(--card2);border-radius:11px;padding:9px 6px;text-align:center}
+  .cell .cv{font-size:14px;font-weight:800}
+  .cell .cl{font-size:9.5px;color:var(--txt3);margin-top:2px}
+  .cell.warn{background:rgba(255,176,32,.12)} .cell.warn .cv{color:var(--amber)}
+  .meter{height:7px;border-radius:4px;background:var(--card2);overflow:hidden;margin-top:9px}
+  .meter i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--mint),#00b587)}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv span{color:var(--txt2)} .kv b{font-weight:700}
+  .fault{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .fault:last-child{border-bottom:0}
+  .fdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+
+  /* setup / connect wizard */
+  .step{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .num{width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800;flex:0 0 auto;color:var(--txt2)}
+  .step.done .num{background:var(--mint);color:#04120d;border-color:var(--mint)}
+  .step.active .num{background:var(--mintglow);color:var(--mint);border-color:var(--mint)}
+  .step .st b{font-size:14px} .step .st p{margin:4px 0 0;font-size:12.5px;color:var(--txt2);line-height:1.5}
+  .field{display:flex;gap:8px;margin-top:12px}
+  .field input{flex:1;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:var(--txt);font:inherit;font-size:14px;outline:none}
+  .field input:focus{border-color:var(--mint)}
+
+  .logbox{background:#07090c;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.7;color:var(--txt2);height:170px;overflow-y:auto}
+  .logbox .g{color:var(--mint)} .logbox .a{color:var(--amber)} .logbox .b{color:var(--blue)}
+
+  .about{font-size:12.5px;color:var(--txt2);line-height:1.6}
+  .trademark{font-size:11px;color:var(--txt3);line-height:1.5;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+
+  /* bottom nav */
+  .nav{flex:0 0 auto;display:flex;background:var(--bg2);border-top:1px solid var(--line);padding:9px 6px 22px}
+  .nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--txt3);font:inherit;font-size:10px;font-weight:600;cursor:pointer;padding:4px}
+  .nav button svg{width:23px;height:23px}
+  .nav button.on{color:var(--mint)}
+
+  /* lock screen + fingerprint */
+  .lockscreen{flex:1;display:flex;flex-direction:column;align-items:center;padding:30px 30px 46px;text-align:center}
+  .fp{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:var(--mintglow);color:var(--mint);cursor:pointer;animation:fppulse 1.5s infinite;transition:.3s}
+  @keyframes fppulse{0%{box-shadow:0 0 0 0 rgba(0,230,168,.45)}70%{box-shadow:0 0 0 24px rgba(0,230,168,0)}100%{box-shadow:0 0 0 0 rgba(0,230,168,0)}}
+  .fp.ok{background:var(--mint);color:#04120d;animation:none;transform:scale(1.06)}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:252px;margin-top:6px}
+  .keypad button{aspect-ratio:1;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:23px;font-weight:600;cursor:pointer}
+  .keypad button:active{background:var(--card2)}
+  .keypad button.blank{background:none;border:0;cursor:default}
+  .pindots{display:flex;gap:16px;margin:24px 0 20px}
+  .pindots i{width:14px;height:14px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);transition:.15s}
+  .pindots i.on{background:var(--mint);border-color:var(--mint)}
+  /* toggle */
+  .toggle{width:46px;height:27px;border-radius:14px;background:var(--mint);position:relative;flex:0 0 auto;cursor:pointer}
+  .toggle::after{content:"";position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#04120d;transition:.18s}
+  .toggle.off{background:var(--card2)} .toggle.off::after{right:22px;background:var(--txt3)}
+  /* bar chart + notifications */
+  .bars{display:flex;align-items:flex-end;gap:7px;height:128px;margin-top:6px}
+  .bars .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bars .fill{width:100%;max-width:24px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#00E6A8,#00926d);min-height:5px}
+  .bars .bar.today .fill{background:linear-gradient(180deg,#8dffdf,#00E6A8);box-shadow:0 0 16px var(--mintglow)}
+  .bars .bl{font-size:10px;color:var(--txt3)} .bars .bv{font-size:9.5px;color:var(--txt2);font-weight:700}
+  .notif{display:flex;gap:12px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .notif+.notif{margin-top:10px}
+  .notif .nic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+  .notif .nt{flex:1;min-width:0} .notif .nt b{font-size:13.5px} .notif .nt p{margin:3px 0 0;font-size:12px;color:var(--txt2);line-height:1.4}
+  .notif .nts{font-size:10.5px;color:var(--txt3);flex:0 0 auto}
+
+  /* sheet modal */
+  .sheet-wrap{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:flex-end;backdrop-filter:blur(2px)}
+  .sheet-wrap.show{display:flex}
+  .sheet{width:100%;background:var(--card);border-radius:28px 28px 36px 36px;padding:10px 20px 26px;transform:translateY(100%);transition:.28s cubic-bezier(.3,1,.4,1)}
+  .sheet-wrap.show .sheet{transform:translateY(0)}
+  .grab{width:40px;height:4px;border-radius:3px;background:var(--line2);margin:4px auto 16px}
+  .sheet .sh-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:4px auto 14px}
+  .sheet h3{text-align:center;margin:0;font-size:19px}
+  .sheet p{text-align:center;color:var(--txt2);font-size:13px;margin:8px 0 18px;line-height:1.5}
+  .sheet .acts{display:flex;gap:10px}
+  .sheet .acts .btn{flex:1;padding:14px;font-size:14px;border-radius:14px}
+
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .screens-grid{display:none;width:100%;max-width:1200px;margin:0 auto;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px;justify-items:center}
+  .screens-grid.show{display:grid}
+  .stage.hide{display:none}
+  .foot{color:var(--txt3);font-size:11.5px;text-align:center;max-width:620px;margin:34px auto 0;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brandmark">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z" fill="#04120d"/></svg></div>
+    <div style="text-align:left">
+      <h1>VoltLink <span style="color:var(--txt3);font-weight:600;font-size:14px">· S1 Companion</span></h1>
+      <p>Consumer-friendly rebuild · interactive mockup · tap to explore</p>
+    </div>
+  </div>
+  <div class="seg">
+    <button id="tabInteractive" class="on" onclick="setView('phone')">Interactive</button>
+    <button id="tabAll" onclick="setView('all')">All screens</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+<div class="screens-grid" id="grid"></div>
+
+<p class="foot">Working concept only — not connected to any scooter. Unofficial design; not affiliated with, endorsed by or supported by Ola Electric. "Ola" and "MoveOS" are trademarks of their owner. Vehicle modding can affect your warranty — real builds should keep the factory-reset escape hatch and clear risk labels shown here.</p>
+
+<script>
+/* ---------- shared chrome ---------- */
+function statusbar(){return `<div class="statusbar"><span>9:41</span><span class="ic">
+  <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0" y="7" width="3" height="5" rx="1" fill="#EAF0F6"/><rect x="4.5" y="4.5" width="3" height="7.5" rx="1" fill="#EAF0F6"/><rect x="9" y="2" width="3" height="10" rx="1" fill="#EAF0F6"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="#EAF0F6"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 2.2C10 2.2 11.8 3 13.1 4.3L14.5 2.9C12.8 1.2 10.5 .2 8 .2S3.2 1.2 1.5 2.9L2.9 4.3C4.2 3 6 2.2 8 2.2Z" fill="#EAF0F6"/><path d="M8 5.6C9 5.6 10 6 10.7 6.7L12.1 5.3C11 4.2 9.6 3.6 8 3.6S5 4.2 3.9 5.3L5.3 6.7C6 6 7 5.6 8 5.6Z" fill="#EAF0F6"/><circle cx="8" cy="9" r="1.6" fill="#EAF0F6"/></svg>
+  <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="20" height="10" rx="3" stroke="#EAF0F6" stroke-opacity=".5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="#00E6A8"/><rect x="22" y="4" width="1.6" height="4" rx="1" fill="#EAF0F6" fill-opacity=".5"/></svg>
+</span></div>`}
+
+function pill(connected){
+  if(connected) return `<div class="pill ok" onclick="go('health')"><div class="dot"></div><div class="ptxt"><b>Connected · S1 Pro</b><span>MoveOS 5.1 · 192.168.43.112 · signal strong</span></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>`;
+  return `<div class="pill bad" onclick="go('connect')"><div class="dot"></div><div class="ptxt"><b>Not connected</b><span>Tap to connect over hotspot</span></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>`}
+
+function appbar(title,sub){return `<div class="appbar"><div class="title">${title}<small>${sub||''}</small></div>
+  <div class="iconbtn" onclick="go('tools')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div>`}
+
+/* nav icons */
+const NAV=[
+  ['home','Home','M3 10.5L12 3l9 7.5M5 9v11h14V9'],
+  ['controls','Controls','M12 2a7 7 0 00-7 7v3l-2 3v1h18v-1l-2-3V9a7 7 0 00-7-7zM9 20a3 3 0 006 0'],
+  ['mods','Mods','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+  ['health','Health','M3 12h4l2-7 4 14 2-7h4'],
+  ['settings','Settings','M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h2M19 12h2M12 3v2M12 19v2']
+];
+function nav(active){
+  return `<div class="nav">`+NAV.map(([id,lbl,d])=>
+    `<button class="${active===id?'on':''}" onclick="go('${id}')">
+      <svg viewBox="0 0 24 24" fill="none"><path d="${d}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${lbl}</button>`).join('')+`</div>`}
+
+/* battery ring svg */
+function ring(pct){const r=52,c=2*Math.PI*r,off=c*(1-pct/100);
+  return `<div class="ring"><svg width="118" height="118" viewBox="0 0 118 118">
+    <circle cx="59" cy="59" r="${r}" stroke="#232d39" stroke-width="10" fill="none"/>
+    <circle cx="59" cy="59" r="${r}" stroke="url(#g)" stroke-width="10" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 59 59)"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E6A8"/><stop offset="1" stop-color="#56C2FF"/></linearGradient></defs>
+  </svg><div class="pct"><b>${pct}</b><span>%</span></div></div>`}
+
+/* ---------- SCREENS ---------- */
+const S={};
+
+S.home=()=>statusbar()+appbar('My S1','Good evening, rider')+pill(true)+`<div class="body">
+  <div class="hero">${ring(78)}<div class="meta">
+    <div class="big">121<small> km</small></div><div class="lbl">Estimated range</div>
+    <div class="mode"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg> Normal mode</div>
+  </div></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="stat"><div class="k">🛣️ Odometer</div><div class="v">4,218 <small>km</small></div></div>
+    <div class="stat"><div class="k">⚡ Range (full)</div><div class="v">151 <small>km</small></div></div>
+  </div>
+  <div class="card" onclick="go('rides')" style="margin-top:12px;display:flex;align-items:center;gap:14px;cursor:pointer">
+    <div style="width:46px;height:46px;border-radius:14px;background:var(--mintglow);color:var(--mint);display:grid;place-items:center;flex:0 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8M5 12l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div style="flex:1"><div style="font-size:11px;color:var(--txt2)">Today's ride</div><div style="font-size:20px;font-weight:800;letter-spacing:-.3px">24.6 <small style="font-size:12px;color:var(--txt3);font-weight:600">km · 4 trips · 1h 12m</small></div></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color:var(--txt3)"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </div>
+  <div class="sect">Quick controls</div>
+  <div class="qc">
+    <button onclick="go('controls')"><div class="ci amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0" stroke="currentColor" stroke-width="2"/></svg></div><span>Lock</span></button>
+    <button onclick="go('controls')"><div class="ci mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 017-2.7" stroke="currentColor" stroke-width="2"/></svg></div><span>Unlock</span></button>
+    <button onclick="confirmAction('boot')"><div class="ci blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 15h16M5 15l2-6h10l2 6M8 19v-1M16 19v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span>Open Boot</span></button>
+    <button onclick="go('tools')"><div class="ci violet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 20h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><span>Screenshot</span></button>
+  </div>
+  <div class="sect">Today</div>
+  <div class="grid2">
+    <div class="stat"><div class="k">🔋 Health</div><div class="v" style="color:var(--mint)">Good</div></div>
+    <div class="stat"><div class="k">🌡️ Battery temp</div><div class="v">28 <small>°C</small></div></div>
+  </div>
+  <div class="note blue" style="margin-top:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Readings refresh while the scooter display is awake and on the same hotspot.</div>
+</div>`+nav('home');
+
+S.controls=()=>statusbar()+appbar('Controls','Lock · Unlock · Boot')+pill(true)+`<div class="body">
+  <div class="ctrlrow">
+    <button class="ctrlbtn lock" onclick="confirmAction('lock')"><div class="big-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0" stroke="currentColor" stroke-width="2"/></svg></div><b>Lock</b></button>
+    <button class="ctrlbtn unlock" onclick="confirmAction('unlock')"><div class="big-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 017-2.7" stroke="currentColor" stroke-width="2"/></svg></div><b>Unlock</b></button>
+  </div>
+  <button class="ctrlbtn boot" style="width:100%;flex-direction:row;justify-content:center;gap:16px;margin-bottom:14px" onclick="confirmAction('boot')"><div class="big-ic" style="width:50px;height:50px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 15h16M5 15l2-6h10l2 6M8 19v-1M16 19v-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><b>Open Boot (Trunk)</b></button>
+  <div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 20h20L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Lock, Unlock and Boot only work while your Ola screen is awake / ON. Wake the scooter first, then tap.</div>
+  <div class="sect">Status</div>
+  <div class="rows">
+    <div class="row"><div class="ri" style="color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 017-2.7" stroke="currentColor" stroke-width="2"/></svg></div><div class="rt"><b>Vehicle</b><span>Currently unlocked</span></div><div class="chip on">UNLOCKED</div></div>
+    <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 15h16M5 15l2-6h10l2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Boot</b><span>Closed</span></div><div class="chip inst">CLOSED</div></div>
+    <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Last action</b><span>Unlock · 2 min ago · success</span></div></div>
+  </div>
+</div>`+nav('controls');
+
+const MODS=[
+  ['🏠','Custom Home (S1HMI)','Cleaner home screen with speedometer dashboard','med','Reinstall','on'],
+  ['🚗','Android Auto','Maps & calls — Bluetooth or headless server','safe','Install',''],
+  ['🍎','OpenPlay (CarPlay)','Connect an iPhone for maps & music','safe','Install',''],
+  ['🌐','Via Browser','Lightweight web browser on your scooter','safe','Install',''],
+  ['🦊','Firefox Focus','Private browser (~85 MB)','safe','Install',''],
+  ['▶️','S1Tube','Watch videos while parked & charging','med','Install',''],
+  ['⚽','Smart Ball','Floating assistant ball overlay','safe','Installed','inst'],
+];
+S.mods=()=>statusbar()+appbar('Mods','Install apps on your scooter')+pill(true)+`<div class="body">
+  <div class="note blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Each mod is a separate app pushed to the scooter. Your stock MoveOS isn't modified — remove any mod anytime.</div>
+  <div class="sect">Install any app</div>
+  <div class="card" style="background:linear-gradient(150deg,#1a2230,#141a22);border-color:var(--line2)" onclick="sideloadSheet()">
+    <div style="display:flex;gap:13px;align-items:center">
+      <div class="mi" style="width:52px;height:52px;border-radius:15px;background:var(--mintglow);color:var(--mint);display:grid;place-items:center;flex:0 0 auto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 4v10M8 11l4 4 4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div style="flex:1"><b style="font-size:14.5px">Sideload an APK from your phone</b><div style="font-size:12px;color:var(--txt2);margin-top:3px;line-height:1.4">Push any Android app — Instagram, YouTube, Netflix, Spotify, Prime — to the scooter display</div><span class="risk med" style="margin-top:7px;display:inline-block">Use with care</span></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color:var(--txt3)"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  `+appSections()+`
+  <div class="sect">Scooter mods</div>
+  <div class="rows">`+MODS.map((m,i)=>`
+    <div class="mod" onclick="modDetail(${i})">
+      <div class="mi" style="background:var(--card2)">${m[0]}</div>
+      <div class="mt"><b>${m[1]}</b><div class="d">${m[2]}</div><span class="risk ${m[3]}">${m[3]==='safe'?'Low risk':'Use with care'}</span></div>
+      ${m[5]==='on'?'<span class="chip on">ACTIVE</span>':m[5]==='inst'?'<span class="chip inst">INSTALLED</span>':'<button class="btn primary" onclick="event.stopPropagation();modDetail('+i+')">'+m[4]+'</button>'}
+    </div>`).join('')+`</div>
+  <div class="note" style="margin-top:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 20h20L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Installing third-party apps is at your own risk and may affect warranty. Everything is reversible via Factory Default in Settings.</div>
+</div>`+nav('mods');
+
+S.health=()=>statusbar()+appbar('System Health','Live diagnostics')+pill(true)+`<div class="body">
+  <div class="healthhero"><div class="bigic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><b>All systems healthy</b><p>No active fault codes · last scan just now</p></div></div>
+  <div class="sect">Battery pack</div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:var(--txt2);font-size:12.5px">State of charge</span><b style="font-size:16px">78%</b></div>
+    <div class="meter"><i style="width:78%"></i></div>
+    <div class="cells" style="margin-top:14px">
+      ${[29,30,28,31,29,30,32,28,30,29,31,30].map((t,i)=>`<div class="cell ${t>=32?'warn':''}"><div class="cv">${t}°</div><div class="cl">Cell ${i+1}</div></div>`).join('')}
+    </div>
+  </div>
+  <div class="sect">Drivetrain & power</div>
+  <div class="card">
+    <div class="kv"><span>Motor RPM</span><b>0 rpm</b></div>
+    <div class="kv"><span>Motor temp</span><b>31 °C</b></div>
+    <div class="kv"><span>MCU (controller)</span><b style="color:var(--mint)">OK · 34 °C</b></div>
+    <div class="kv"><span>VCU</span><b style="color:var(--mint)">OK</b></div>
+    <div class="kv"><span>Charger</span><b>Idle</b></div>
+    <div class="kv"><span>12V rail</span><b>13.2 V</b></div>
+  </div>
+  <div class="sect">Fault codes</div>
+  <div class="card">
+    <div class="fault"><div class="fdot" style="background:var(--mint)"></div><div style="flex:1"><b>No active faults</b></div></div>
+    <div class="fault"><div class="fdot" style="background:var(--txt3)"></div><div style="flex:1;color:var(--txt2)">Throttle Sensor Ch.1 — cleared</div><span style="color:var(--txt3);font-size:11px">history</span></div>
+    <div class="fault"><div class="fdot" style="background:var(--txt3)"></div><div style="flex:1;color:var(--txt2)">Front-Left Indicator — cleared</div><span style="color:var(--txt3);font-size:11px">history</span></div>
+  </div>
+</div>`+nav('health');
+
+S.settings=()=>statusbar()+appbar('Settings','Setup & more')+pill(true)+`<div class="body">
+  <div class="sect">Connection</div>
+  <div class="rows">
+    <div class="row" onclick="go('connect')"><div class="ri" style="color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12.5a10 10 0 0114 0M8 16a5 5 0 018 0M12 19.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Connection</b><span>Connected · reconnect or go manual</span></div><div class="chip on">OK</div></div>
+    <div class="row" onclick="go('tools')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Tools</b><span>Screenshot, logs, refresh</span></div></div>
+  </div>
+  <div class="sect">Rides & alerts</div>
+  <div class="rows">
+    <div class="row" onclick="go('rides')"><div class="ri" style="color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8M5 12l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="rt"><b>Ride tracking</b><span>Daily distance · resets each day</span></div><div class="chip on">24.6 km</div></div>
+    <div class="row" onclick="go('notify')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 004 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="rt"><b>Notifications</b><span>Low battery 25% · daily summary · more</span></div></div>
+  </div>
+  <div class="sect">Scooter home screen</div>
+  <div class="rows">
+    <div class="row" onclick="go('install')"><div class="ri">🏠</div><div class="rt"><b>Custom home (S1HMI)</b><span>Installed & set as default</span></div><div class="chip on">ACTIVE</div></div>
+  </div>
+  <div class="sect">About & support</div>
+  <div class="rows">
+    <div class="row"><div class="ri">💬</div><div class="rt"><b>Community (Telegram)</b><span>Get help & updates</span></div></div>
+    <div class="row"><div class="ri">💛</div><div class="rt"><b>Support development</b><span>Donate via UPI</span></div></div>
+    <div class="row" onclick="go('about')"><div class="ri">ℹ️</div><div class="rt"><b>About VoltLink</b><span>Version, safety & legal</span></div></div>
+  </div>
+  <div class="sect">Security</div>
+  <div class="rows">
+    <div class="row" onclick="go('lock')"><div class="ri" style="color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 10a2.5 2.5 0 00-2.5 2.5c0 1 .2 2.5-.3 4M12 6.5a6 6 0 00-6 6c0 1.6 0 3-.6 4.5M12 13c0 3-.4 5-1.2 7"/></svg></div><div class="rt"><b>App lock (fingerprint)</b><span>Require unlock to open VoltLink</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="rt"><b>Protect Controls</b><span>Ask for fingerprint before Lock / Unlock / Boot</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Auto-lock</b><span>After 2 minutes</span></div><div class="toggle off"></div></div>
+  </div>
+  <div class="sect" style="color:var(--red)">Danger zone</div>
+  <div class="card" style="border-color:rgba(255,92,100,.3)">
+    <b style="font-size:14px">Back to Factory Default</b>
+    <p style="color:var(--txt2);font-size:12.5px;margin:6px 0 14px;line-height:1.5">Removes every mod and sideloaded app, restores the stock home screen and disables ADB, then reboots once. Fully reversible path for warranty/service visits.</p>
+    <button class="btn danger block" onclick="confirmAction('factory')">Reset to factory default</button>
+  </div>
+</div>`+nav('settings');
+
+/* ---- non-tab screens ---- */
+S.connect=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('home')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Connect your scooter</div><div style="width:38px"></div></div>
+<div class="body">
+  <div class="note blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> VoltLink talks only to your scooter over your phone's local hotspot. It never touches Ola's cloud, your account or telematics.</div>
+  <div class="card" style="margin-top:14px">
+    <div class="step done"><div class="num"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04120d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="st"><b>Turn on Personal Hotspot</b><p>On your Android phone, switch on the Wi-Fi hotspot.</p></div></div>
+    <div class="step done"><div class="num"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04120d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="st"><b>Connect the scooter to it</b><p>On the scooter, open Wi-Fi and join your phone's hotspot.</p></div></div>
+    <div class="step active"><div class="num">3</div><div class="st"><b>Find your scooter</b><p>Make sure the scooter display is awake, then scan.</p>
+      <button class="btn primary block" style="margin-top:12px" onclick="runScan()">⚡ Auto Scan</button></div></div>
+  </div>
+  <div class="sect">Can't find it?</div>
+  <div class="card">
+    <p style="color:var(--txt2);font-size:12.5px;margin:0 0 4px;line-height:1.5">Use Manual — open your hotspot's <b style="color:var(--txt)">Connected devices</b> to see the scooter's IP or MAC.</p>
+    <div class="field"><input placeholder="192.168.43.112  or  MAC"><button class="btn ghost">Connect</button></div>
+  </div>
+  <div class="logbox" id="scanlog" style="margin-top:16px;display:none"></div>
+</div>`;
+
+S.tools=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('settings')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Tools</div><div style="width:38px"></div></div>
+<div class="body">
+  <div class="sect">Screen capture</div>
+  <div class="card" style="text-align:center">
+    <div style="width:100%;height:150px;border-radius:14px;background:linear-gradient(145deg,#17202b,#0f1319);border:1px solid var(--line);display:grid;place-items:center;color:var(--txt3);margin-bottom:14px">
+      <div><svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.6"/></svg><div style="font-size:12px;margin-top:8px">Scooter display preview</div></div>
+    </div>
+    <button class="btn primary block" onclick="toast('📸 Screenshot captured & saved to phone')">Capture scooter screen</button>
+  </div>
+  <div class="sect">Maintenance</div>
+  <div class="rows">
+    <div class="row" onclick="toast('🔄 Refreshing vehicle RAM & package status…')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0113-6l3 2M20 12a8 8 0 01-13 6l-3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Refresh status</b><span>Re-read installed apps & specs</span></div></div>
+    <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>View logs</b><span>Connection & command history</span></div></div>
+  </div>
+  <div class="logbox" style="margin-top:16px">
+<span class="b">[*]</span> Querying vehicle hardware specs and MoveOS version…<br>
+<span class="g">[+]</span> Connected to MoveOS Diagnostics daemon (port 50005)<br>
+<span class="g">[+]</span> Model: S1 Pro · MoveOS 5.1<br>
+<span class="b">[*]</span> Refreshing installed apps list…<br>
+<span class="g">[+]</span> 3 mods installed on vehicle<br>
+  </div>
+</div>`;
+
+S.install=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('settings')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Custom Home</div><div style="width:38px"></div></div>
+<div class="body">
+  <div class="hero" style="padding:22px"><div class="mi" style="width:66px;height:66px;font-size:30px;background:var(--card2);border-radius:18px;display:grid;place-items:center">🏠</div>
+    <div class="meta"><div style="font-size:18px;font-weight:800">S1HMI</div><div class="lbl">Custom home screen · beta</div><div class="mode" style="background:var(--mintglow);color:var(--mint)">● Installed & active</div></div></div>
+  <div class="about" style="margin-top:16px"><b style="color:var(--txt)">What is it?</b><br>A cleaner home screen for your scooter display: speedometer dashboard, quick battery & range, and a tidy app launcher. Your stock MoveOS stays intact underneath.</div>
+  <div class="sect">Manage</div>
+  <div class="rows">
+    <div class="row" onclick="runInstall()"><div class="ri" style="color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v10M8 11l4 4 4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="rt"><b>Reinstall (clean)</b><span>Push a fresh copy to the scooter</span></div></div>
+    <div class="row"><div class="ri">🏠</div><div class="rt"><b>Set as home & Always</b><span>Pick S1HMI when the scooter asks</span></div></div>
+    <div class="row"><div class="ri" style="color:var(--amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Remove & restore stock</b><span>Back to the factory home screen</span></div></div>
+  </div>
+  <div class="logbox" id="installlog" style="margin-top:16px;display:none"></div>
+  <div class="note" style="margin-top:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 20h20L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Reboot the scooter once after installing. Requires MoveOS 4.0.5+.</div>
+</div>`;
+
+S.about=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('settings')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">About</div><div style="width:38px"></div></div>
+<div class="body">
+  <div style="text-align:center;padding:14px 0 6px"><div class="logo" style="width:58px;height:58px;border-radius:18px;margin:0 auto"><svg viewBox="0 0 24 24" fill="none" width="30" height="30"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z" fill="#04120d"/></svg></div>
+    <div style="font-size:19px;font-weight:800;margin-top:12px">VoltLink</div><div style="color:var(--txt2);font-size:12.5px">S1 Companion · version 1.0</div></div>
+  <div class="card" style="margin-top:14px"><b style="font-size:14px">Why is this safe?</b>
+    <p class="about" style="margin:8px 0 0">ADB is authorised in RAM only (a temporary bind-mount). No system, vendor or boot partitions are flashed. Everything can be undone from Factory Default. It talks only to your scooter over local Wi-Fi — never Ola's cloud, your account, telematics or eSIM.</p>
+  </div>
+  <div class="card"><b style="font-size:14px">Compatibility</b><p class="about" style="margin:8px 0 0">Supported on 7" Android touchscreen models running MoveOS 4.0.5 or above (4.0.5+ / 5.x). Older firmware (1.x–3.x) isn't supported.</p></div>
+  <div class="card"><div class="trademark" style="border:0;padding:0;margin:0">Unofficial and not affiliated with, endorsed by or supported by Ola Electric. "Ola" and "MoveOS" are trademarks of their respective owner. Install any app at your own risk — modding may affect your warranty.</div></div>
+</div>`;
+
+/* ---- lock screen + PIN ---- */
+S.lock=()=>statusbar()+`<div class="lockscreen">
+  <div class="logo" style="width:56px;height:56px;border-radius:17px;margin-top:14px"><svg viewBox="0 0 24 24" fill="none" width="29" height="29"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13l0-8z" fill="#04120d"/></svg></div>
+  <div style="font-size:21px;font-weight:800;margin-top:14px">VoltLink</div>
+  <div style="color:var(--txt2);font-size:13px;margin-top:4px">Locked — touch to unlock</div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center">
+    <div class="fp" id="fp" onclick="fpAuth()"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 10a2.5 2.5 0 00-2.5 2.5c0 1 .2 2.5-.3 4"/><path d="M12 6.5a6 6 0 00-6 6c0 1.6 0 3-.6 4.5"/><path d="M12 13c0 3-.4 5-1.2 7"/><path d="M15.5 12.5c0 3.5-.5 5.5-1.3 7.8"/><path d="M8.6 4.2a8 8 0 0110.4 7.6c0 1.2 0 2.4-.2 3.5"/><path d="M4 9.5A8 8 0 015 7"/></svg></div>
+  </div>
+  <div style="color:var(--txt2);font-size:13px;margin-bottom:18px">Place any enrolled finger on the sensor</div>
+  <button class="btn ghost" onclick="go('pin')">Use PIN instead</button>
+</div>`;
+
+let pinBuf='';
+S.pin=()=>{pinBuf='';return statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('lock')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Enter passcode</div><div style="width:38px"></div></div>
+<div class="lockscreen" style="padding-top:20px">
+  <div style="color:var(--txt2);font-size:13px;margin-top:14px">Enter your 4-digit PIN</div>
+  <div class="pindots" id="pindots"><i></i><i></i><i></i><i></i></div>
+  <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pinPress('${n}')">${n}</button>`).join('')}<button class="blank"></button><button onclick="pinPress('0')">0</button><button onclick="pinDel()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="margin-top:3px"><path d="M9 6H20v12H9L3 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 10l4 4M16 10l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+  <button class="btn ghost" style="margin-top:26px" onclick="go('lock')">Use fingerprint</button>
+</div>`};
+function fpAuth(){const el=document.getElementById('fp');if(!el)return;el.classList.add('ok');
+  el.innerHTML='<svg width="52" height="52" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#04120d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  setTimeout(()=>{go('home');toast('🔓 Unlocked — welcome back')},620)}
+function pinPress(d){if(pinBuf.length>=4)return;pinBuf+=d;renderDots();
+  if(pinBuf.length===4){setTimeout(()=>{pinBuf='';go('home');toast('🔓 Unlocked — welcome back')},240)}}
+function pinDel(){pinBuf=pinBuf.slice(0,-1);renderDots()}
+function renderDots(){const dd=document.getElementById('pindots');if(dd)[...dd.children].forEach((c,i)=>c.classList.toggle('on',i<pinBuf.length))}
+
+/* ---- rides ---- */
+const WEEK=[['Sun',15],['Mon',18],['Tue',24],['Wed',12],['Thu',31],['Fri',22],['Sat',24.6]];
+S.rides=()=>{const mx=Math.max(...WEEK.map(d=>d[1])),tot=WEEK.reduce((a,d)=>a+d[1],0);
+  return statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('home')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Rides</div><div style="width:38px"></div></div>
+<div class="body">
+  <div class="hero" style="padding:20px"><div style="width:84px;height:84px;border-radius:50%;background:var(--mintglow);color:var(--mint);display:grid;place-items:center;flex:0 0 auto"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8M5 12l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="meta"><div class="big">24.6<small> km</small></div><div class="lbl">Today · resets at midnight</div>
+    <div class="mode" style="background:var(--mintglow);color:var(--mint)">● 4 trips · 1h 12m</div></div></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="stat"><div class="k">⚡ Top speed</div><div class="v">62 <small>km/h</small></div></div>
+    <div class="stat"><div class="k">🔋 Used today</div><div class="v">18 <small>%</small></div></div>
+  </div>
+  <div class="sect">This week</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="color:var(--txt2);font-size:12.5px">Mon–Sun total</span><b style="font-size:17px">${tot.toFixed(1)} km</b></div>
+    <div class="bars">${WEEK.map(d=>`<div class="bar ${d[0]==='Sat'?'today':''}"><div class="bv">${d[1]}</div><div class="fill" style="height:${Math.round(d[1]/mx*88)}%"></div><div class="bl">${d[0][0]}</div></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-around;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div style="text-align:center"><div style="font-size:16px;font-weight:800">${(tot/7).toFixed(1)}</div><div style="font-size:10.5px;color:var(--txt3)">avg/day km</div></div>
+      <div style="text-align:center"><div style="font-size:16px;font-weight:800">Thu</div><div style="font-size:10.5px;color:var(--txt3)">best day</div></div>
+      <div style="text-align:center"><div style="font-size:16px;font-weight:800">428</div><div style="font-size:10.5px;color:var(--txt3)">km this month</div></div>
+    </div>
+  </div>
+  <div class="sect">Recent rides today</div>
+  <div class="rows">
+    <div class="row"><div class="ri">🌅</div><div class="rt"><b>Morning commute</b><span>8:42 AM · 9.1 km · 22 min</span></div></div>
+    <div class="row"><div class="ri">☕</div><div class="rt"><b>Café run</b><span>1:10 PM · 3.4 km · 11 min</span></div></div>
+    <div class="row"><div class="ri">🛒</div><div class="rt"><b>Market</b><span>5:05 PM · 5.0 km · 16 min</span></div></div>
+    <div class="row"><div class="ri">🌆</div><div class="rt"><b>Evening ride home</b><span>7:48 PM · 7.1 km · 23 min</span></div></div>
+  </div>
+  <div class="note blue" style="margin-top:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> You'll get an evening summary each day, and the counter starts fresh every morning.</div>
+</div>`};
+
+/* ---- notifications ---- */
+S.notify=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('settings')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="title" style="font-size:19px">Notifications</div><div style="width:38px"></div></div>
+<div class="body">
+  <div class="sect">Preview</div>
+  <div class="notif"><div class="nic" style="background:rgba(255,92,100,.14);color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M10 7V5h4v2M18 11h2v3h-2" stroke="currentColor" stroke-width="2"/></svg></div><div class="nt"><b>Battery at 25%</b><p>~38 km range left. Plan a charge soon.</p></div><span class="nts">now</span></div>
+  <div class="notif"><div class="nic" style="background:var(--mintglow);color:var(--mint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="nt"><b>Today's ride: 24.6 km</b><p>4 trips · 1h 12m · top speed 62 km/h. Nice day out!</p></div><span class="nts">7:52 PM</span></div>
+  <div class="notif"><div class="nic" style="background:rgba(86,194,255,.14);color:var(--blue)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2L5 13h6l-1 9 8-11h-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="nt"><b>Charging complete</b><p>Battery full (100%). Range: 151 km.</p></div><span class="nts">6:30 AM</span></div>
+  <div class="notif"><div class="nic" style="background:rgba(255,176,32,.14);color:var(--amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 017-2.7" stroke="currentColor" stroke-width="2"/></svg></div><div class="nt"><b>Scooter left unlocked</b><p>Unlocked for 15 min while parked. Tap to lock.</p></div><span class="nts">3:10 PM</span></div>
+  <div class="sect">Alerts</div>
+  <div class="rows">
+    <div class="row"><div class="ri" style="color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="11" rx="2" stroke="currentColor" stroke-width="2"/></svg></div><div class="rt"><b>Low battery alert</b><span>Notify me when battery drops to…</span></div><div class="chip go">25%</div></div>
+    <div class="row"><div class="ri">📊</div><div class="rt"><b>Daily ride summary</b><span>Every evening at 8:00 PM</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri">⚡</div><div class="rt"><b>Charging complete</b><span>When the battery reaches full</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri">🔓</div><div class="rt"><b>Left unlocked</b><span>If parked & unlocked for 10+ min</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri">🛣️</div><div class="rt"><b>Range warning</b><span>If range may not cover your usual trip</span></div><div class="toggle"></div></div>
+    <div class="row"><div class="ri">🔧</div><div class="rt"><b>Service reminder</b><span>Every 3,000 km or 6 months</span></div><div class="toggle off"></div></div>
+  </div>
+</div>`;
+
+/* ---------- engine ---------- */
+let cur='lock';
+function go(id){cur=id;render();document.querySelector('#stage .body')&&(document.querySelector('#stage .body').scrollTop=0)}
+function render(){document.querySelector('#stage .screen').innerHTML=S[cur]()+sheetHTML()}
+
+function sheetHTML(){return `<div class="sheet-wrap" id="sheet"><div class="sheet" id="sheetInner"></div></div>`}
+const ACTIONS={
+  lock:['🔒','var(--red)','rgba(255,92,100,.14)','Lock scooter?','This sends a Lock command over CAN. Make sure the scooter screen is awake.','Lock now','🔒 Vehicle locked'],
+  unlock:['🔓','var(--mint)','var(--mintglow)','Unlock scooter?','This sends an Unlock command to your scooter. Screen must be awake / ON.','Unlock now','🔓 Vehicle unlocked'],
+  boot:['📦','var(--amber)','rgba(255,176,32,.14)','Open the boot?','The seat/trunk will pop open. Only works while the display is on.','Open boot','📦 Boot opened'],
+  factory:['⚠️','var(--red)','rgba(255,92,100,.14)','Reset to factory default?','Removes all mods, restores stock home and disables ADB, then reboots once. This cannot be undone.','Yes, reset','✅ Scooter restored to factory default']
+};
+function confirmAction(k){const a=ACTIONS[k];
+  document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
+    <div class="sh-ic" style="background:${a[2]};color:${a[1]}"><span style="font-size:30px">${a[0]}</span></div>
+    <h3>${a[3]}</h3><p>${a[4]}</p>
+    <div class="acts"><button class="btn ghost" onclick="closeSheet()">Cancel</button>
+    <button class="btn ${k==='factory'||k==='lock'?'danger':'primary'}" onclick="closeSheet();toast('${a[6]}')">${a[5]}</button></div>`;
+  document.getElementById('sheet').classList.add('show')}
+function closeSheet(){document.getElementById('sheet').classList.remove('show')}
+
+function modDetail(i){const m=MODS[i];
+  document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div class="mi" style="width:58px;height:58px;font-size:26px;background:var(--card2);border-radius:16px;display:grid;place-items:center">${m[0]}</div>
+    <div><div style="font-size:17px;font-weight:800">${m[1]}</div><div style="color:var(--txt2);font-size:12.5px;margin-top:3px">${m[2]}</div><span class="risk ${m[3]}" style="margin-top:7px;display:inline-block">${m[3]==='safe'?'Low risk':'Use with care'}</span></div></div>
+    <p style="text-align:left;color:var(--txt2);font-size:13px;line-height:1.55;margin:14px 0 18px">Pushed to your scooter over ADB, then reboot once. Remove anytime from this screen or via Factory Default. Your stock MoveOS isn't modified.</p>
+    <div class="acts">${m[5]==='inst'||m[5]==='on'?'<button class="btn danger" onclick="closeSheet();toast(\'Removed from scooter\')">Uninstall</button><button class="btn ghost" onclick="closeSheet()">Close</button>':'<button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn primary" onclick="closeSheet();go(\'home\');setTimeout(()=>{go(\'mods\')},50);runModInstall(\''+m[1]+'\')">Install on scooter</button>'}</div>`;
+  document.getElementById('sheet').classList.add('show')}
+
+function toast(t){let el=document.createElement('div');
+  el.style.cssText='position:absolute;bottom:92px;left:50%;transform:translateX(-50%) translateY(10px);background:#0c2a22;border:1px solid rgba(0,230,168,.4);color:var(--mint);padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;z-index:80;opacity:0;transition:.25s;white-space:nowrap;max-width:88%;box-shadow:0 10px 30px rgba(0,0,0,.4)';
+  el.textContent=t;document.querySelector('#stage .screen').appendChild(el);
+  requestAnimationFrame(()=>{el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)'});
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},2200)}
+
+function runScan(){const lg=document.getElementById('scanlog');lg.style.display='block';lg.innerHTML='';
+  const lines=['<span class="b">[*]</span> Scanning network for vehicle…','<span class="b">[*]</span> Probing port 50005…','<span class="g">[+]</span> Vehicle found at 192.168.43.112','<span class="g">[+]</span> Connected to MoveOS Diagnostics daemon','<span class="g">[+]</span> Model: S1 Pro · MoveOS 5.1','<span class="g">[+]</span> Authorising ADB key in RAM…','<span class="g">[+]</span> Connected! Opening My S1…'];
+  let i=0;(function nx(){if(i<lines.length){lg.innerHTML+=lines[i]+'<br>';lg.scrollTop=lg.scrollHeight;i++;setTimeout(nx,i===lines.length-1?700:420)}else{setTimeout(()=>go('home'),600)}})()}
+
+function runInstall(){const lg=document.getElementById('installlog');lg.style.display='block';lg.innerHTML='';
+  const lines=['<span class="b">[*]</span> Clean uninstalling previous version…','<span class="b">[*]</span> Preparing custom APK (18 MB)…','<span class="b">[*]</span> Pushing to scooter via ADB…','<span class="g">[+]</span> S1HMI installed & configured!','<span class="g">[+]</span> S1HMI is now the home screen','<span class="a">[*]</span> Reboot the scooter once to finish'];
+  let i=0;(function nx(){if(i<lines.length){lg.innerHTML+=lines[i]+'<br>';lg.scrollTop=lg.scrollHeight;i++;setTimeout(nx,460)}else toast('✅ Installed on scooter')})()}
+
+function runModInstall(name){toast('⏳ Installing '+name+' on scooter…');setTimeout(()=>toast('✅ '+name+' installed — reboot once'),2300)}
+
+const APPS={
+  'Social':[['📷','Instagram',0],['👥','Facebook',0],['💬','WhatsApp',0],['✖️','X',0],['👻','Snapchat',0],['✈️','Telegram',1]],
+  'Streaming & media':[['▶️','YouTube',1],['🎬','Netflix',0],['📺','Prime Video',0],['🎵','Spotify',0],['⭐','Hotstar',0],['🏰','Disney+',0]],
+  'Navigation & tools':[['🗺️','Maps',1],['🌐','Chrome',0],['📧','Gmail',0]]
+};
+function appSections(){return Object.entries(APPS).map(([cat,list])=>
+  `<div class="sect">${cat}</div><div class="apps">`+list.map(a=>
+    `<button class="apptile" onclick="appInstall('${a[1]}','${a[0]}',${a[2]})"><div class="tic">${a[0]}</div><span>${a[1]}</span><i class="${a[2]?'t-on':'t-go'}">${a[2]?'Installed':'Install'}</i></button>`
+  ).join('')+`</div>`).join('')}
+function appInstall(name,ic,inst){
+  document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
+    <div class="sh-ic" style="background:var(--card2)"><span style="font-size:30px">${ic}</span></div>
+    <h3>${name}</h3><p>${inst?'Already on your scooter.':'VoltLink installs '+name+' on the scooter display using the copy already on your phone — nothing is downloaded from us.'}</p>
+    ${inst?'':'<div class="note" style="margin-bottom:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 20h20L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Use only while parked / charging. Installing third-party apps is at your own risk.</div>'}
+    <div class="acts">${inst?'<button class="btn danger" onclick="closeSheet();toast(\''+name+' removed from scooter\')">Uninstall</button><button class="btn ghost" onclick="closeSheet()">Close</button>':'<button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn primary" onclick="closeSheet();runModInstall(\''+name+'\')">Install on scooter</button>'}</div>`;
+  document.getElementById('sheet').classList.add('show')}
+
+const SIDELOAD=[['📷','Instagram'],['▶️','YouTube'],['🎬','Netflix'],['🎵','Spotify'],['📺','Prime Video'],['🗺️','Maps / any APK']];
+function sideloadSheet(){
+  document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
+    <div class="sh-ic" style="background:var(--mintglow);color:var(--mint)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 4v10M8 11l4 4 4-4M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3>Install any app</h3><p>Pick an APK saved on your phone and VoltLink pushes it to the scooter. Popular picks:</p>
+    <div class="qc" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">${SIDELOAD.map(a=>`<button onclick="closeSheet();runModInstall('${a[1]}')"><div class="ci" style="background:var(--card2);font-size:20px">${a[0]}</div><span>${a[1]}</span></button>`).join('')}</div>
+    <div class="note" style="margin-bottom:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 20h20L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Only install apps you trust, and only use them while parked / charging. At your own risk — removable via Factory Default.</div>
+    <div class="acts"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn primary" onclick="closeSheet();toast('📂 Choose an APK file from your phone…')">Browse phone for APK</button></div>`;
+  document.getElementById('sheet').classList.add('show')}
+
+/* ---- views ---- */
+function setView(v){
+  document.getElementById('tabInteractive').classList.toggle('on',v==='phone');
+  document.getElementById('tabAll').classList.toggle('on',v==='all');
+  document.getElementById('stage').classList.toggle('hide',v==='all');
+  document.getElementById('grid').classList.toggle('show',v==='all');
+  if(v==='all') buildGrid()
+}
+const ALL=[['lock','App lock — fingerprint'],['pin','PIN fallback'],['connect','Connect — hotspot wizard'],['home','My S1 — home dashboard'],['controls','Controls — lock / unlock / boot'],['mods','Mods — install apps'],['health','System Health — diagnostics'],['settings','Settings — setup & danger zone'],['rides','Rides — daily distance tracker'],['notify','Notifications — alerts & previews'],['install','Custom Home (S1HMI)'],['tools','Tools — screenshot & logs'],['about','About — safety & legal']];
+function buildGrid(){const g=document.getElementById('grid');if(g.dataset.done)return;
+  g.innerHTML=ALL.map(([id,cap])=>`<div><div class="phone" style="transform:scale(.9);transform-origin:top"><div class="notch"></div><div class="screen" data-s="${id}"></div></div><div class="caption">${cap}</div></div>`).join('');
+  g.querySelectorAll('.screen').forEach(sc=>{sc.innerHTML=S[sc.dataset.s]()});g.dataset.done='1'}
+
+/* init */
+document.getElementById('stage').innerHTML=`<div><div class="phone"><div class="notch"></div><div class="screen"></div></div><div class="caption">Touch the fingerprint to unlock, then explore the app</div></div>`;
+render();
+</script>
+</body>
+</html>
