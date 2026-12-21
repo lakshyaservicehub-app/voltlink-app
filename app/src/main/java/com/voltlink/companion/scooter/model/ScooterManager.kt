@@ -674,6 +674,18 @@ class ScooterManager(private val context: Context) {
         out
     }
 
+    /**
+     * Wake (on=true) or sleep (on=false) the head-unit Android display.
+     * This is an infotainment-screen action only; it does not lock the vehicle or
+     * touch any control unit. Sends KEYCODE_WAKEUP (224) / KEYCODE_SLEEP (223).
+     */
+    suspend fun setScreen(on: Boolean): String = withContext(Dispatchers.IO) {
+        log(if (on) "[*] Waking head-unit screen..." else "[*] Sleeping head-unit screen...")
+        val out = ensureGrpc().shell("input keyevent ${if (on) 224 else 223}", 8L).second
+        log(if (on) "[+] Head-unit screen on." else "[+] Head-unit screen off.")
+        out
+    }
+
     fun disconnect() {
         grpcClient?.close()
         adbManager.disconnect()

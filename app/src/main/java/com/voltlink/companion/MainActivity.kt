@@ -233,6 +233,12 @@ class MainActivity : AppCompatActivity() {
             catch (e: Exception) { fail("telemetryDump", e) }
         }
 
+        /** Wake/sleep the head-unit display (infotainment screen only). Emits "screen" {on}. */
+        @JavascriptInterface fun scooterScreen(on: Boolean) = uiScope.launch {
+            try { scooter.setScreen(on); emit("screen", JSONObject().put("on", on)) }
+            catch (e: Exception) { fail("screen", e) }
+        }
+
         /** Drop the connection. */
         @JavascriptInterface fun scooterDisconnect() { try { scooter.disconnect() } catch (_: Exception) {} }
 

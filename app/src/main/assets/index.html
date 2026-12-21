@@ -478,6 +478,8 @@ S.tools=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('s
   <div class="rows">
     <div class="row" onclick="if(SB&&SB.scooterTelemetry){toast('🔄 Refreshing…');SB.scooterInfo();refreshLive();}else toast('🔄 (demo) re-reads specs on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0113-6l3 2M20 12a8 8 0 01-13 6l-3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Refresh status</b><span>Re-read live metrics, apps &amp; specs</span></div></div>
     <div class="row" onclick="if(SB&&SB.scooterTelemetryDump){toast('📄 Reading telemetry sources…');SB.scooterTelemetryDump();}else toast('📄 (demo) dumps vehicle data keys on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="rt"><b>Dump telemetry sources</b><span>Find the exact battery / range / odo keys</span></div></div>
+    <div class="row" style="gap:8px"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Head-unit screen</b><span>Wake or sleep the scooter display (not the vehicle lock)</span></div>
+      <div style="display:flex;gap:8px"><button class="btn mini" onclick="event.stopPropagation();if(SB&&SB.scooterScreen){toast('💡 Waking screen…');SB.scooterScreen(true);}else toast('💡 (demo) wakes the scooter screen')">On</button><button class="btn mini ghost" onclick="event.stopPropagation();if(SB&&SB.scooterScreen){toast('🌙 Sleeping screen…');SB.scooterScreen(false);}else toast('🌙 (demo) sleeps the scooter screen')">Off</button></div></div>
     <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>View logs</b><span>Connection & command history</span></div></div>
   </div>
   <div class="logbox" style="margin-top:16px">
@@ -660,6 +662,7 @@ window.__voltlink=function(type,p){
     if(type==='screenshot'){toast('📸 Screenshot captured ('+p.w+'×'+p.h+')');return;}
     if(type==='info'){toast(p.model+' · '+p.moveOs+' · Android '+p.android);return;}
     if(type==='ram'){toast(p.available?('RAM '+p.usedMb+' / '+p.totalMb+' MB used'):'RAM unavailable');return;}
+    if(type==='screen'){toast(p.on?'💡 Head-unit screen on':'🌙 Head-unit screen off');return;}
     if(type==='official'){toast(p.installed?'↗️ Opening Ola app — lock/unlock there':'↗️ Opening Play Store to install the Ola app');return;}
     if(type==='error'){_logLine('[!] '+p.op+': '+p.message);toast('⚠️ '+p.message);return;}
   }catch(e){}
