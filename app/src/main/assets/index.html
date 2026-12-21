@@ -274,7 +274,7 @@
 function statusbar(){return `<div style="height:max(env(safe-area-inset-top),10px);flex:0 0 auto"></div>`}
 
 function pill(connected){
-  if(connected) return `<div class="pill ok" onclick="go('health')"><div class="dot"></div><div class="ptxt"><b>Connected · S1 Pro</b><span>MoveOS 5.1 · 192.168.43.112 · signal strong</span></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>`;
+  if(connected) return `<div class="pill ok" onclick="go('health')"><div class="dot"></div><div class="ptxt"><b>${LIVE.model?('Connected · '+LIVE.model):'Connected'}</b><span>${(LIVE.moveOs||'MoveOS —')}${LIVE.ip?(' · '+LIVE.ip):''}</span></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>`;
   return `<div class="pill bad" onclick="go('connect')"><div class="dot"></div><div class="ptxt"><b>Not connected</b><span>Tap to connect over hotspot</span></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>`}
 
 function appbar(title,sub){return `<div class="appbar"><div class="title">${title}<small>${sub||''}</small></div>
@@ -294,25 +294,31 @@ function nav(active){
       <svg viewBox="0 0 24 24" fill="none"><path d="${d}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${lbl}</button>`).join('')+`</div>`}
 
 /* battery ring svg */
-function ring(pct){const r=52,c=2*Math.PI*r,off=c*(1-pct/100);
+function ring(pct){const has=(pct!=null&&pct>=0);const p=has?pct:0;const r=52,c=2*Math.PI*r,off=c*(1-p/100);
   return `<div class="ring"><svg width="118" height="118" viewBox="0 0 118 118">
     <circle cx="59" cy="59" r="${r}" stroke="#232d39" stroke-width="10" fill="none"/>
     <circle cx="59" cy="59" r="${r}" stroke="url(#g)" stroke-width="10" fill="none" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 59 59)"/>
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E6A8"/><stop offset="1" stop-color="#56C2FF"/></linearGradient></defs>
-  </svg><div class="pct"><b>${pct}</b><span>%</span></div></div>`}
+  </svg><div class="pct"><b>${has?pct:'—'}</b><span>%</span></div></div>`}
+
+/* ---------- live vehicle state (from the engine; '—' until read) ---------- */
+var LIVE={soc:null,rangeKm:null,odoKm:null,battTempC:null,rangeFullKm:null,model:null,moveOs:null,ip:null};
+function _n(v){return (v==null||v<0)?null:v;}
+function nv(v){return (v==null||v<0)?'—':Number(v).toLocaleString();}
+function refreshLive(){if(SB&&SB.scooterTelemetry)SB.scooterTelemetry();}
 
 /* ---------- SCREENS ---------- */
 const S={};
 
 S.home=()=>statusbar()+appbar('My S1','Good evening, rider')+pill(true)+`<div class="body">
-  <div class="hero">${ring(78)}<div class="meta">
-    <div class="big">121<small> km</small></div><div class="lbl">Estimated range</div>
+  <div class="hero">${ring(LIVE.soc)}<div class="meta">
+    <div class="big">${nv(LIVE.rangeKm)}<small> km</small></div><div class="lbl">Estimated range</div>
     <div class="mode"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg> Normal mode</div>
   </div></div>
   <div class="grid2" style="margin-top:12px">
-    <div class="stat"><div class="k">🛣️ Odometer</div><div class="v">4,218 <small>km</small></div></div>
-    <div class="stat"><div class="k">⚡ Range (full)</div><div class="v">151 <small>km</small></div></div>
+    <div class="stat"><div class="k">🛣️ Odometer</div><div class="v">${nv(LIVE.odoKm)} <small>km</small></div></div>
+    <div class="stat"><div class="k">⚡ Range (full)</div><div class="v">${nv(LIVE.rangeFullKm)} <small>km</small></div></div>
   </div>
   <div class="card" onclick="go('rides')" style="margin-top:12px;display:flex;align-items:center;gap:14px;cursor:pointer">
     <div style="width:46px;height:46px;border-radius:14px;background:var(--mintglow);color:var(--mint);display:grid;place-items:center;flex:0 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 17a2 2 0 100 .01M18 17a2 2 0 100 .01M7 17h8l2-5h-3l-1-3H8M5 12l2-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -328,8 +334,8 @@ S.home=()=>statusbar()+appbar('My S1','Good evening, rider')+pill(true)+`<div cl
   </div>
   <div class="sect">Today</div>
   <div class="grid2">
-    <div class="stat"><div class="k">🔋 Health</div><div class="v" style="color:var(--mint)">Good</div></div>
-    <div class="stat"><div class="k">🌡️ Battery temp</div><div class="v">28 <small>°C</small></div></div>
+    <div class="stat"><div class="k">🔋 Health</div><div class="v" style="color:var(--mint)">${LIVE.soc!=null?'Good':'—'}</div></div>
+    <div class="stat"><div class="k">🌡️ Battery temp</div><div class="v">${nv(LIVE.battTempC)} <small>°C</small></div></div>
   </div>
   <div class="note blue" style="margin-top:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Readings refresh while the scooter display is awake and on the same hotspot.</div>
 </div>`+nav('home');
@@ -466,11 +472,12 @@ S.tools=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('s
     <div style="width:100%;height:150px;border-radius:14px;background:linear-gradient(145deg,#17202b,#0f1319);border:1px solid var(--line);display:grid;place-items:center;color:var(--txt3);margin-bottom:14px">
       <div><svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.6"/></svg><div style="font-size:12px;margin-top:8px">Scooter display preview</div></div>
     </div>
-    <button class="btn primary block" onclick="toast('📸 Screenshot captured & saved to phone')">Capture scooter screen</button>
+    <button class="btn primary block" onclick="SB&&SB.scooterScreenshot?SB.scooterScreenshot():toast('📸 (demo) captures the scooter screen on device')">Capture scooter screen</button>
   </div>
   <div class="sect">Maintenance</div>
   <div class="rows">
-    <div class="row" onclick="toast('🔄 Refreshing vehicle RAM & package status…')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0113-6l3 2M20 12a8 8 0 01-13 6l-3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Refresh status</b><span>Re-read installed apps & specs</span></div></div>
+    <div class="row" onclick="if(SB&&SB.scooterTelemetry){toast('🔄 Refreshing…');SB.scooterInfo();refreshLive();}else toast('🔄 (demo) re-reads specs on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0113-6l3 2M20 12a8 8 0 01-13 6l-3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Refresh status</b><span>Re-read live metrics, apps &amp; specs</span></div></div>
+    <div class="row" onclick="if(SB&&SB.scooterTelemetryDump){toast('📄 Reading telemetry sources…');SB.scooterTelemetryDump();}else toast('📄 (demo) dumps vehicle data keys on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="rt"><b>Dump telemetry sources</b><span>Find the exact battery / range / odo keys</span></div></div>
     <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>View logs</b><span>Connection & command history</span></div></div>
   </div>
   <div class="logbox" style="margin-top:16px">
@@ -604,17 +611,17 @@ function render(){document.querySelector('#stage .screen').innerHTML=S[cur]()+sh
 
 function sheetHTML(){return `<div class="sheet-wrap" id="sheet"><div class="sheet" id="sheetInner"></div></div>`}
 const ACTIONS={
-  lock:['🔒','var(--red)','rgba(255,92,100,.14)','Lock scooter?','This sends a Lock command over CAN. Make sure the scooter screen is awake.','Lock now','🔒 Vehicle locked'],
-  unlock:['🔓','var(--mint)','var(--mintglow)','Unlock scooter?','This sends an Unlock command to your scooter. Screen must be awake / ON.','Unlock now','🔓 Vehicle unlocked'],
-  boot:['📦','var(--amber)','rgba(255,176,32,.14)','Open the boot?','The seat/trunk will pop open. Only works while the display is on.','Open boot','📦 Boot opened'],
-  factory:['⚠️','var(--red)','rgba(255,92,100,.14)','Reset to factory default?','Removes all mods, restores stock home and disables ADB, then reboots once. This cannot be undone.','Yes, reset','✅ Scooter restored to factory default']
+  lock:['🔒','var(--mint)','var(--mintglow)','Lock scooter?','Vehicle lock runs through the official Ola Electric app over its supported link. VoltLink will open it for you — stay within Bluetooth range.','Open Ola app',''],
+  unlock:['🔓','var(--mint)','var(--mintglow)','Unlock scooter?','Vehicle unlock runs through the official Ola Electric app over its supported link. VoltLink will open it for you — stay within Bluetooth range.','Open Ola app',''],
+  boot:['📦','var(--amber)','rgba(255,176,32,.14)','Open the boot?','Trunk access runs through the official Ola Electric app. VoltLink will open it for you — stay within Bluetooth range.','Open Ola app',''],
+  factory:['⚠️','var(--red)','rgba(255,92,100,.14)','Remove all mods?','Uninstalls the mod apps from the head unit and reboots it once. Your stock MoveOS is untouched.','Yes, remove','']
 };
 function confirmAction(k){const a=ACTIONS[k];
   document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
     <div class="sh-ic" style="background:${a[2]};color:${a[1]}"><span style="font-size:30px">${a[0]}</span></div>
     <h3>${a[3]}</h3><p>${a[4]}</p>
     <div class="acts"><button class="btn ghost" onclick="closeSheet()">Cancel</button>
-    <button class="btn ${k==='factory'||k==='lock'?'danger':'primary'}" onclick="closeSheet();toast('${a[6]}')">${a[5]}</button></div>`;
+    <button class="btn ${k==='factory'?'danger':'primary'}" onclick="doAction('${k}')">${a[5]}</button></div>`;
   document.getElementById('sheet').classList.add('show')}
 function closeSheet(){document.getElementById('sheet').classList.remove('show')}
 
@@ -632,15 +639,58 @@ function toast(t){let el=document.createElement('div');
   requestAnimationFrame(()=>{el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)'});
   setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300)},2200)}
 
-function runScan(){const lg=document.getElementById('scanlog');lg.style.display='block';lg.innerHTML='';
+/* ---- scooter engine bridge (real) ----
+   Falls back to a demo animation when run in a plain browser (no native bridge). */
+var SB=(window.VoltLink&&window.VoltLink.scooterScan)?window.VoltLink:null;
+var _logTarget=null;
+function _logLine(line){var lg=_logTarget&&document.getElementById(_logTarget);if(!lg)return;
+  var cls=line.indexOf('[+]')>=0?'g':(line.indexOf('[!]')>=0?'a':'b');
+  lg.innerHTML+='<span class="'+cls+'">'+String(line).replace(/</g,'&lt;')+'</span><br>';lg.scrollTop=lg.scrollHeight;}
+window.__voltlink=function(type,p){
+  try{
+    if(type==='log'){_logLine(p.line);return;}
+    if(type==='scanResult'){if(p.found){_logLine('[+] Vehicle found at '+p.ip);SB.scooterConnect(p.ip);}else{_logLine('[!] No scooter found on the hotspot — check it is on your hotspot and the screen is awake');}return;}
+    if(type==='connected'){LIVE.model=p.model;LIVE.moveOs=p.moveOs;LIVE.ip=p.ip;_logLine('[+] '+p.model+' · '+p.moveOs+(p.supported?'':' (version not supported)'));refreshLive();setTimeout(function(){go('home')},700);return;}
+    if(type==='telemetry'){LIVE.soc=_n(p.soc);LIVE.rangeKm=_n(p.rangeKm);LIVE.odoKm=_n(p.odoKm);LIVE.battTempC=_n(p.battTempC);LIVE.rangeFullKm=_n(p.rangeFullKm);if(cur==='home')render();if(!(p.matched&&p.matched.length))toast('ℹ️ Connected, but couldn’t read the vehicle metrics — tap “Dump telemetry” in Tools');return;}
+    if(type==='telemetryDump'){window.__lastDump=p.text;toast('📄 Telemetry dump ready ('+(p.text?p.text.length:0)+' chars) — share it to map the keys');return;}
+    if(type==='setupDone'){toast(p.success?'✅ Mods installed — reboot the scooter once':'⚠️ Setup finished with errors — see log');return;}
+    if(type==='modInstalled'){toast('✅ Installed ('+p.result+') — reboot once');return;}
+    if(type==='uninstalled'){toast('🗑️ Removed '+p.pkg);return;}
+    if(type==='launched'){toast(p.ok?'▶️ Launched on scooter display':'⚠️ Could not launch');return;}
+    if(type==='screenshot'){toast('📸 Screenshot captured ('+p.w+'×'+p.h+')');return;}
+    if(type==='info'){toast(p.model+' · '+p.moveOs+' · Android '+p.android);return;}
+    if(type==='ram'){toast(p.available?('RAM '+p.usedMb+' / '+p.totalMb+' MB used'):'RAM unavailable');return;}
+    if(type==='official'){toast(p.installed?'↗️ Opening Ola app — lock/unlock there':'↗️ Opening Play Store to install the Ola app');return;}
+    if(type==='error'){_logLine('[!] '+p.op+': '+p.message);toast('⚠️ '+p.message);return;}
+  }catch(e){}
+};
+
+function runScan(){const lg=document.getElementById('scanlog');lg.style.display='block';lg.innerHTML='';_logTarget='scanlog';
+  if(SB){_logLine('[*] Scanning your hotspot for the scooter…');SB.scooterScan();return;}
   const lines=['<span class="b">[*]</span> Scanning network for vehicle…','<span class="b">[*]</span> Probing port 50005…','<span class="g">[+]</span> Vehicle found at 192.168.43.112','<span class="g">[+]</span> Connected to MoveOS Diagnostics daemon','<span class="g">[+]</span> Model: S1 Pro · MoveOS 5.1','<span class="g">[+]</span> Authorising ADB key in RAM…','<span class="g">[+]</span> Connected! Opening My S1…'];
   let i=0;(function nx(){if(i<lines.length){lg.innerHTML+=lines[i]+'<br>';lg.scrollTop=lg.scrollHeight;i++;setTimeout(nx,i===lines.length-1?700:420)}else{setTimeout(()=>go('home'),600)}})()}
 
-function runInstall(){const lg=document.getElementById('installlog');lg.style.display='block';lg.innerHTML='';
-  const lines=['<span class="b">[*]</span> Clean uninstalling previous version…','<span class="b">[*]</span> Preparing custom APK (18 MB)…','<span class="b">[*]</span> Pushing to scooter via ADB…','<span class="g">[+]</span> S1HMI installed & configured!','<span class="g">[+]</span> S1HMI is now the home screen','<span class="a">[*]</span> Reboot the scooter once to finish'];
+function runInstall(){const lg=document.getElementById('installlog');lg.style.display='block';lg.innerHTML='';_logTarget='installlog';
+  if(SB){_logLine('[*] Starting one-click mod setup…');SB.scooterRunSetup(JSON.stringify(['balls','android_auto']));return;}
+  const lines=['<span class="b">[*]</span> Clean uninstalling previous version…','<span class="b">[*]</span> Preparing bundled APKs…','<span class="b">[*]</span> Pushing to scooter via ADB…','<span class="g">[+]</span> SmartBall installed & configured!','<span class="a">[*]</span> Reboot the scooter once to finish'];
   let i=0;(function nx(){if(i<lines.length){lg.innerHTML+=lines[i]+'<br>';lg.scrollTop=lg.scrollHeight;i++;setTimeout(nx,460)}else toast('✅ Installed on scooter')})()}
 
-function runModInstall(name){toast('⏳ Installing '+name+' on scooter…');setTimeout(()=>toast('✅ '+name+' installed — reboot once'),2300)}
+function runModInstall(name){
+  const map={'SmartBall':'balls','Android Auto':'android_auto'};
+  const id=map[name];
+  if(SB&&id){toast('⏳ Installing '+name+'…');SB.scooterInstallMod(id);return;}
+  if(SB){toast('ℹ️ '+name+' needs its APK picked from your phone — the file picker isn’t wired yet');return;}
+  toast('⏳ Installing '+name+' on scooter…');setTimeout(()=>toast('✅ '+name+' installed — reboot once'),2300)}
+
+function doAction(k){closeSheet();
+  if(k==='factory'){
+    if(SB){toast('♻️ Removing mods & rebooting head unit…');SB.scooterUninstall('com.asjohn720.smartball');SB.scooterUninstall('com.asjohn720.androidauto');SB.scooterShell('reboot');}
+    else toast('✅ Scooter restored to factory default');
+    return;}
+  // lock / unlock / boot are vehicle-control actions. VoltLink talks only to the
+  // infotainment head unit, so it hands these to the official Ola app.
+  if(SB&&SB.openOfficialApp){toast('↗️ Opening the Ola app…');SB.openOfficialApp();return;}
+  toast('ℹ️ Install the official Ola Electric app to lock/unlock or open the boot');}
 
 const APPS={
   'Social':[['📷','Instagram',0],['👥','Facebook',0],['💬','WhatsApp',0],['✖️','X',0],['👻','Snapchat',0],['✈️','Telegram',1]],

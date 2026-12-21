@@ -52,4 +52,10 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("androidx.biometric:biometric:1.1.0")
+
+    // --- Scooter engine (GPL-3.0; see NOTICE) ---
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    implementation("dev.mobile:dadb:1.2.10")          // ADB-over-TCP client
+    implementation("io.grpc:grpc-okhttp:1.68.2")      // MoveOS diagnostics RPC (port 50005)
+    implementation("io.grpc:grpc-stub:1.68.2")
 }

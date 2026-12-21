@@ -1,0 +1,32 @@
+VoltLink
+========
+
+The VoltLink scooter engine (the com.voltlink.companion.scooter package and the
+bundled mod APKs under app/src/main/assets/mods/) is derived from:
+
+  ola-s1-mods  —  https://github.com/Asjohn720/ola-s1-mods
+  Copyright (C) Asjohn720 and contributors
+  Licensed under the GNU General Public License, version 3 (GPL-3.0).
+
+Because that code is incorporated here, VoltLink as a whole is a derivative work
+and is distributed under the GNU General Public License v3.0 (see LICENSE).
+This means, for any build you distribute, you must:
+  - license the entire app under GPL-3.0;
+  - make the complete corresponding source code available to every recipient;
+  - keep this NOTICE and the upstream copyright and license intact.
+
+Bundled third-party application packages (redistributed under GPL-3.0):
+  - smartball-latest.apk            (SmartBall, by Asjohn720)
+  - com.asjohn720.androidauto.apk   (Android Auto head-unit, based on
+                                     andreknieriem/open-headunit, itself based on
+                                     mikereidis/headunit)
+
+What the engine does (and does not do)
+--------------------------------------
+The engine talks ONLY to the scooter's Android infotainment head unit, over your
+own Wi-Fi hotspot, using the unauthenticated root diagnostics service the unit
+exposes on TCP port 50005. It enables wireless ADB and sideloads infotainment
+apps. It does NOT modify vehicle firmware, the motor controller, the battery
+management system, throttle/powertrain, or braking, and changes are reversible
+with a vehicle restart. Modifying your scooter may void its warranty. Use at your
+own risk.
