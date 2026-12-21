@@ -674,6 +674,39 @@ class ScooterManager(private val context: Context) {
         out
     }
 
+    data class Diagnosis(
+        val verdict: String,          // "ok" | "port_closed" | "not_found"
+        val detail: String,
+        val portOpenIp: String?,
+        val devices: List<Pair<String, Boolean>>  // ip -> 50005 open?
+    )
+
+    /**
+     * Distinguishes "scooter not on the hotspot" from "scooter present but port 50005 closed".
+     * Lists devices on the network, then probes 50005 on each.
+     */
+    suspend fun diagnoseConnection(): Diagnosis = withContext(Dispatchers.IO) {
+        log("[*] Diagnosing connection to the scooter...")
+        val devices = NetworkScanner.enumerateReachableDevices(context)
+        log("[*] ${devices.size} device(s) visible on the hotspot/network.")
+        val results = devices.map { d ->
+            val open = NetworkScanner.testPort(d.ip, 50005, d.scope, 900)
+            log("    - ${d.ip}: port 50005 ${if (open) "OPEN" else "closed"}")
+            d.ip to open
+        }
+        val openIp = results.firstOrNull { it.second }?.first
+        val (verdict, detail) = when {
+            openIp != null -> "ok" to
+                "Port 50005 is open on $openIp. The diagnostics service is reachable — you're good to connect."
+            results.isNotEmpty() -> "port_closed" to
+                "Found ${results.size} device(s) on your hotspot, but none has port 50005 open. If the scooter is the only device connected, its MoveOS build has the diagnostics service disabled — nothing the app can do will reach it."
+            else -> "not_found" to
+                "No devices are visible on your hotspot. Make sure the scooter is connected to THIS phone's hotspot and its screen is awake, then try again."
+        }
+        log(if (openIp != null) "[+] $detail" else "[!] $detail")
+        Diagnosis(verdict, detail, openIp, results)
+    }
+
     /**
      * Wake (on=true) or sleep (on=false) the head-unit Android display.
      * This is an infotainment-screen action only; it does not lock the vehicle or

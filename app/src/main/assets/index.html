@@ -478,6 +478,7 @@ S.tools=()=>statusbar()+`<div class="appbar"><div class="iconbtn" onclick="go('s
   <div class="rows">
     <div class="row" onclick="if(SB&&SB.scooterTelemetry){toast('🔄 Refreshing…');SB.scooterInfo();refreshLive();}else toast('🔄 (demo) re-reads specs on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0113-6l3 2M20 12a8 8 0 01-13 6l-3-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Refresh status</b><span>Re-read live metrics, apps &amp; specs</span></div></div>
     <div class="row" onclick="if(SB&&SB.scooterTelemetryDump){toast('📄 Reading telemetry sources…');SB.scooterTelemetryDump();}else toast('📄 (demo) dumps vehicle data keys on device')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><div class="rt"><b>Dump telemetry sources</b><span>Find the exact battery / range / odo keys</span></div></div>
+    <div class="row" onclick="if(SB&&SB.scooterDiagnose){toast('🔎 Diagnosing…');SB.scooterDiagnose();}else toast('🔎 (demo) checks hotspot devices & port 50005')"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Diagnose connection</b><span>Is the scooter on the hotspot, and is port 50005 open?</span></div></div>
     <div class="row" style="gap:8px"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>Head-unit screen</b><span>Wake or sleep the scooter display (not the vehicle lock)</span></div>
       <div style="display:flex;gap:8px"><button class="btn mini" onclick="event.stopPropagation();if(SB&&SB.scooterScreen){toast('💡 Waking screen…');SB.scooterScreen(true);}else toast('💡 (demo) wakes the scooter screen')">On</button><button class="btn mini ghost" onclick="event.stopPropagation();if(SB&&SB.scooterScreen){toast('🌙 Sleeping screen…');SB.scooterScreen(false);}else toast('🌙 (demo) sleeps the scooter screen')">Off</button></div></div>
     <div class="row"><div class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="rt"><b>View logs</b><span>Connection & command history</span></div></div>
@@ -626,6 +627,18 @@ function confirmAction(k){const a=ACTIONS[k];
     <button class="btn ${k==='factory'?'danger':'primary'}" onclick="doAction('${k}')">${a[5]}</button></div>`;
   document.getElementById('sheet').classList.add('show')}
 function closeSheet(){document.getElementById('sheet').classList.remove('show')}
+function showDiagnosis(p){
+  const ic=p.verdict==='ok'?['✅','var(--mint)','var(--mintglow)']:(p.verdict==='port_closed'?['⛔','var(--red)','rgba(255,92,100,.14)']:['📡','var(--amber)','rgba(255,176,32,.14)']);
+  const title=p.verdict==='ok'?'Port 50005 open':(p.verdict==='port_closed'?'Port 50005 is closed':'Scooter not found on hotspot');
+  let list='';
+  if(p.devices&&p.devices.length){list='<div style="text-align:left;margin-top:10px;font-size:13px;color:var(--txt2)">Devices seen on hotspot:<br>'+
+    p.devices.map(d=>'<span style="font-family:monospace">'+String(d.ip).replace(/</g,'&lt;')+'</span> — '+(d.open?'<span style="color:var(--mint)">50005 open</span>':'<span style="color:var(--red)">50005 closed</span>')).join('<br>')+'</div>';}
+  document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
+    <div class="sh-ic" style="background:${ic[2]};color:${ic[1]}"><span style="font-size:30px">${ic[0]}</span></div>
+    <h3>${title}</h3><p>${String(p.detail).replace(/</g,'&lt;')}</p>${list}
+    <div class="acts"><button class="btn primary" onclick="closeSheet()">OK</button></div>`;
+  document.getElementById('sheet').classList.add('show');
+}
 
 function modDetail(i){const m=MODS[i];
   document.getElementById('sheetInner').innerHTML=`<div class="grab"></div>
@@ -662,6 +675,7 @@ window.__voltlink=function(type,p){
     if(type==='screenshot'){toast('📸 Screenshot captured ('+p.w+'×'+p.h+')');return;}
     if(type==='info'){toast(p.model+' · '+p.moveOs+' · Android '+p.android);return;}
     if(type==='ram'){toast(p.available?('RAM '+p.usedMb+' / '+p.totalMb+' MB used'):'RAM unavailable');return;}
+    if(type==='diagnosis'){showDiagnosis(p);return;}
     if(type==='screen'){toast(p.on?'💡 Head-unit screen on':'🌙 Head-unit screen off');return;}
     if(type==='official'){toast(p.installed?'↗️ Opening Ola app — lock/unlock there':'↗️ Opening Play Store to install the Ola app');return;}
     if(type==='error'){_logLine('[!] '+p.op+': '+p.message);toast('⚠️ '+p.message);return;}

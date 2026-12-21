@@ -233,6 +233,20 @@ class MainActivity : AppCompatActivity() {
             catch (e: Exception) { fail("telemetryDump", e) }
         }
 
+        /** Diagnose why a connection fails: tells apart "not on hotspot" vs "port 50005 closed". Emits "diagnosis". */
+        @JavascriptInterface fun scooterDiagnose() = uiScope.launch {
+            try {
+                val d = scooter.diagnoseConnection()
+                val arr = JSONArray()
+                d.devices.forEach { arr.put(JSONObject().put("ip", it.first).put("open", it.second)) }
+                emit("diagnosis", JSONObject()
+                    .put("verdict", d.verdict)
+                    .put("detail", d.detail)
+                    .put("portOpenIp", d.portOpenIp ?: JSONObject.NULL)
+                    .put("devices", arr))
+            } catch (e: Exception) { fail("diagnose", e) }
+        }
+
         /** Wake/sleep the head-unit display (infotainment screen only). Emits "screen" {on}. */
         @JavascriptInterface fun scooterScreen(on: Boolean) = uiScope.launch {
             try { scooter.setScreen(on); emit("screen", JSONObject().put("on", on)) }

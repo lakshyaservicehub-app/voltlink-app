@@ -81,6 +81,22 @@ object NetworkScanner {
      * Tests if TCP port [port] (default 50005) is open on [ip].
      * Supports scoped IPv6 (e.g. fe80::...%ap0), raw IPv6, and IPv4.
      */
+    /**
+     * Lists devices currently visible on the active Wi-Fi / hotspot network, regardless of
+     * whether port 50005 is open. Used by the connection diagnostic to tell apart
+     * "scooter not on the hotspot" from "scooter present but port 50005 closed".
+     */
+    suspend fun enumerateReachableDevices(context: Context): List<DiscoveredScooter> = withContext(Dispatchers.IO) {
+        val all = mutableListOf<DiscoveredScooter>()
+        try {
+            for (iface in getActiveWifiInterfaces(context)) {
+                all.addAll(parsePingOutput(runMulticastPing(iface), iface))
+            }
+        } catch (_: Exception) {}
+        try { all.addAll(scanIpNeigh()) } catch (_: Exception) {}
+        all.distinctBy { it.ip }
+    }
+
     fun testPort(ip: String, port: Int = 50005, scope: Int? = null, timeoutMs: Int = 700): Boolean {
         return try {
             val trimmed = ip.trim()
